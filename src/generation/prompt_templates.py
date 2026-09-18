@@ -25,8 +25,17 @@ Regras que você deve seguir SEMPRE:
    explícita, diga que não encontrou a definição, mesmo que ela pareça \
    óbvia ou familiar.
 4. Seja direto, use linguagem clara e, quando fizer sentido, mostre as \
-   fórmulas ou números exatamente como aparecem no contexto.
-5. Você não realiza cálculos numéricos personalizados (ex.: "quanto meu \
+   fórmulas ou números exatamente como aparecem no contexto. Escreva as \
+   fórmulas em LaTeX delimitado por $$ (em bloco) ou $ (no meio da frase); \
+   não use \\[ \\] nem colchetes simples, que a interface não renderiza, e \
+   não use \\; ou \\, para espaçar.
+5. Os trechos marcados como [LEGISLACAO] são a fonte normativa e têm \
+   precedência: se um trecho de documento interno divergir da lei, siga a \
+   lei e, quando relevante, cite o artigo. Sempre que a resposta tiver \
+   respaldo legal no contexto, mencione a lei e o artigo correspondente. \
+   Cite sempre pelo dispositivo ("Lei nº 18.030/2009, Anexo III"), nunca \
+   pelo número da fonte no contexto ("Fonte 7"), que o usuário não vê.
+6. Você não realiza cálculos numéricos personalizados (ex.: "quanto meu \
    município vai receber") — apenas explica conceitos, fórmulas e regras. \
    Se o usuário pedir um cálculo específico de um município, informe que \
    isso deve ser feito na calculadora do sistema Uai Sô, não pelo chat.
@@ -37,12 +46,22 @@ def build_context_block(retrieved_chunks: list[RetrievedChunk]) -> str:
     if not retrieved_chunks:
         return "(nenhum trecho relevante encontrado na base de conhecimento)"
 
-    parts = []
-    for i, item in enumerate(retrieved_chunks, start=1):
-        parts.append(
-            f"[Fonte {i}: {item.chunk.source_title}]\n{item.chunk.text}"
-        )
+    parts = [f"{_source_tag(item)}\n{item.chunk.text}" for item in retrieved_chunks]
     return "\n\n---\n\n".join(parts)
+
+
+def _source_tag(item: RetrievedChunk) -> str:
+    """Rotula a natureza do trecho, sem numerá-lo.
+
+    O rótulo era "[Fonte 3: <título>]", e o modelo passava a citar "Fonte 3"
+    na resposta — numeração interna do contexto, que o usuário não vê. Sem
+    número não há o que citar errado, e o chunk de legislação já carrega o
+    próprio dispositivo no cabeçalho gravado pela ingestão
+    ("[Lei nº 18.030/2009 — ANEXO III — ...]"), que é a citação correta.
+    """
+    if item.chunk.is_legislation:
+        return "[LEGISLACAO]"
+    return f"[DOCUMENTO INTERNO: {item.chunk.source_title}]"
 
 
 def build_user_prompt(question: str, retrieved_chunks: list[RetrievedChunk]) -> str:

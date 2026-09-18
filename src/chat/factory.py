@@ -37,4 +37,10 @@ def build_chat_service() -> ChatService:
         llm_client=llm_client,
         top_k=settings.top_k,
         min_relevance_score=settings.min_relevance_score,
+        legislation_boost=settings.legislation_boost,
+        legislation_min_slots=settings.legislation_min_slots,
+        legislation_slot_max_gap=settings.legislation_slot_max_gap,
+        candidate_multiplier=settings.candidate_multiplier,
+        max_chunks_per_dispositivo=settings.max_chunks_per_dispositivo,
+        reference_expansion_max=settings.reference_expansion_max,
     )

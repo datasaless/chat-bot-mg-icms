@@ -19,6 +19,7 @@ Para cada pergunta, mede:
 """
 from __future__ import annotations
 
+import sys
 import time
 from dataclasses import dataclass
 
@@ -43,23 +44,26 @@ class CasoTeste:
 CASOS_TESTE = [
     CasoTeste(
         pergunta="Qual é a fórmula do IQE?",
-        palavras_chave=["IRAP", "0,50", "0.50"],
-        fontes_esperadas=("regras_negocio.md",),
+        palavras_chave=["IRAP", "0,5"],
+        fontes_esperadas=("lei_24431_2023.md",),
     ),
     CasoTeste(
         pergunta="O que é o VAAR?",
         palavras_chave=["FUNDEB", "complementação"],
-        fontes_esperadas=("regras_negocio.md",),
+        fontes_esperadas=("lei_14113_2020_fundeb.md",),
     ),
     CasoTeste(
         pergunta="Quais são as condicionalidades para um município receber o VAAR?",
         palavras_chave=["SAEB", "BNCC", "80%"],
-        fontes_esperadas=("regras_negocio.md",),
+        fontes_esperadas=("lei_14113_2020_fundeb.md",),
     ),
     CasoTeste(
         pergunta="Quais leis fundamentam o ICMS Educacional em Minas Gerais?",
         palavras_chave=["24.431", "18.030"],
-        fontes_esperadas=("regras_negocio.md",),
+        # a pergunta é sobre a base legal como um todo — qualquer uma das
+        # normas mineiras (ou o índice da pasta) é fonte válida.
+        fontes_esperadas=("lei_24431_2023.md", "lei_18030_2009_robin_hood.md",
+                          "LEIA-ME.md"),
     ),
     CasoTeste(
         pergunta="Quais páginas o sistema Uai Sô oferece?",
@@ -74,6 +78,20 @@ CASOS_TESTE = [
         fontes_esperadas=(),  # espera-se que o bot recuse por falta de contexto
     ),
 ]
+
+
+def _forcar_utf8_no_console() -> None:
+    """Evita UnicodeEncodeError no console do Windows (cp1252).
+
+    O terminal padrão do Windows usa cp1252, que não codifica os emojis e o
+    "§"/"º" que aparecem na saída. Sem isto, o script morre com
+    UnicodeEncodeError na primeira linha impressa — no meio da avaliação,
+    depois de já ter gasto chamadas de API.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")
 
 
 def run() -> None:
@@ -124,4 +142,5 @@ def run() -> None:
 
 
 if __name__ == "__main__":
+    _forcar_utf8_no_console()
     run()

@@ -30,7 +30,17 @@ class VectorStore(Protocol):
     def query(self, embedding: list[float], top_k: int) -> list[RetrievedChunk]:
         ...
 
+    def query_dispositivo(
+        self, embedding: list[float], top_k: int, dispositivo: str
+    ) -> list[RetrievedChunk]:
+        """Busca restrita a um dispositivo legal, pelo rótulo ("ANEXO III")."""
+        ...
+
     def is_empty(self) -> bool:
+        ...
+
+    def reset(self) -> None:
+        """Descarta todo o conteúdo indexado, para uma reindexação limpa."""
         ...
 
 

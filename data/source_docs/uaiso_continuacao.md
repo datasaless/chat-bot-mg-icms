@@ -26,6 +26,41 @@
 | `pages/5_Ranking.py` | ✅ | Ranking e comparação |
 | `.github/workflows/coleta_dados.yml` | ✅ | GitHub Actions diário |
 
+## Fórmulas implementadas em `calculadora/`
+
+Como o sistema calcula os repasses. O texto legal das normas está indexado em
+`data/source_docs/legislacao/` e é a fonte de verdade para as regras; esta
+seção descreve apenas a implementação.
+
+### ICMS Educacional
+
+O IQE (Índice de Qualidade de Educação) e o IE (Índice de Educação) seguem a
+redação do Anexo II da Lei nº 24.431/2023 — subíndices e pesos conforme a lei,
+sem ajuste no código. O somatório do IQE cobre os 853 municípios de MG.
+
+```
+Repasse_ICMS(i) = IE(i) x TOTAL_ICMS_EDUCACAO_MG[ano]
+```
+
+`TOTAL_ICMS_EDUCACAO_MG` fica em `utils/config.py`, por ano, e é atualizado
+com os dados da SEF-MG.
+
+### VAAR
+
+O rateio da complementação-VAAR entre os municípios habilitados é proporcional
+à melhoria de indicadores:
+
+```
+CoefVAAR(i)  = DeltaIndicador_mun(i) / Soma(DeltaIndicador_rede)
+ValorVAAR(i) = CoefVAAR(i) x TOTAL_VAAR_MG[ano]
+```
+
+`Soma(DeltaIndicador_rede)` considera apenas municípios **habilitados** — as
+condicionalidades do Art. 14, §1º da Lei nº 14.113/2020 são verificadas em
+`calculadora/calc_vaar.py`. Município inabilitado, ou sem melhoria em nenhum
+indicador, recebe coeficiente 0; nesse segundo caso o motivo registrado é
+"Não apresentou melhoria em nenhum dos indicadores".
+
 ## Para adicionar um novo ano (ex: 2026)
 
 1. Em `utils/config.py`, adicionar nas três seções:

@@ -1,17 +1,24 @@
-# Legislação — textos oficiais (opcional)
+# Base legal do Uai Sô — normas indexadas
 
-Coloque aqui arquivos `.md` ou `.txt` com o texto oficial (ou resumos
-detalhados) das normas usadas pelo Uai Sô:
+Esta pasta contém o texto oficial das normas que fundamentam o FUNDEB, o
+VAAR e o ICMS Educacional em Minas Gerais.
 
-- EC 108/2020
-- Lei 14.113/2020
-- Lei 18.030/2009 ("Lei Robin Hood")
-- Lei 24.431/2023
+| Arquivo | Norma | Âmbito |
+| --- | --- | --- |
+| `ec_108_2020.md` | Emenda Constitucional nº 108, de 26/8/2020 | Federal |
+| `lei_14113_2020_fundeb.md` | Lei nº 14.113, de 25/12/2020 (Fundeb) | Federal |
+| `lei_18030_2009_robin_hood.md` | Lei nº 18.030, de 12/1/2009 (Lei Robin Hood) | MG |
+| `lei_24431_2023.md` | Lei nº 24.431, de 14/9/2023 | MG |
 
-Os textos oficiais podem ser obtidos em `planalto.gov.br` (leis federais e
-emendas constitucionais) e `almg.gov.br` (leis estaduais de MG).
+A Lei nº 18.030/2009 está em **texto atualizado (consolidado)**, ou seja, já
+incorpora as alterações da Lei nº 24.431/2023. A 24.431 é mantida à parte
+apenas para rastrear o que mudou — ao responder sobre a regra em vigor, vale
+a redação consolidada da 18.030.
 
-Após adicionar arquivos aqui, reconstrua o índice:
+Os textos originais, como copiados dos portais oficiais e antes da
+normalização, estão em `data/source_docs_raw/` — fora da árvore indexada.
+
+Para atualizar a base depois de alterar qualquer arquivo desta pasta:
 
 ```bash
 python -m src.ingestion.build_index

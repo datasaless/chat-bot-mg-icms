@@ -8,7 +8,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from src.domain.entities import SourceType
+
 SUPPORTED_EXTENSIONS = {".md", ".txt"}
+
+# Subpasta de data/source_docs que contém a legislação. Documentos daí são
+# marcados como SourceType.LEGISLACAO e ganham prioridade na recuperação.
+LEGISLACAO_DIRNAME = "legislacao"
 
 
 @dataclass(frozen=True)
@@ -16,6 +22,7 @@ class RawDocument:
     title: str
     path: str
     text: str
+    source_type: SourceType = SourceType.GERAL
 
 
 def load_documents(source_dir: Path) -> list[RawDocument]:
@@ -27,14 +34,24 @@ def load_documents(source_dir: Path) -> list[RawDocument]:
             text = file_path.read_text(encoding="utf-8").strip()
             if not text:
                 continue
+            relative_path = file_path.relative_to(source_dir)
             documents.append(
                 RawDocument(
                     title=_derive_title(file_path, text),
-                    path=str(file_path.relative_to(source_dir)),
+                    path=str(relative_path),
                     text=text,
+                    source_type=_derive_source_type(relative_path),
                 )
             )
     return documents
+
+
+def _derive_source_type(relative_path: Path) -> SourceType:
+    """Classifica o documento pela pasta em que está, dentro de source_docs."""
+    parts = [part.lower() for part in relative_path.parts[:-1]]
+    if LEGISLACAO_DIRNAME in parts:
+        return SourceType.LEGISLACAO
+    return SourceType.GERAL
 
 
 def _derive_title(file_path: Path, text: str) -> str:

@@ -43,6 +43,29 @@ class Settings:
     chunk_overlap: int = int(os.getenv("RAG_CHUNK_OVERLAP", "100"))
     min_relevance_score: float = float(os.getenv("RAG_MIN_SCORE", "0.15"))
 
+    # Prioridade da legislação — a lei é a fonte normativa; os docs de produto
+    # (Uai Sô) são derivados dela.
+    # `legislation_boost` é somado ao score de similaridade dos chunks de
+    # legislacao/ antes de filtrar e ordenar; `legislation_min_slots` reserva
+    # as N primeiras posições do contexto para legislação, quando houver
+    # trecho de lei relevante o suficiente.
+    legislation_boost: float = float(os.getenv("RAG_LEGISLATION_BOOST", "0.12"))
+    legislation_min_slots: int = int(os.getenv("RAG_LEGISLATION_MIN_SLOTS", "3"))
+    # Guarda contra reservar vaga para lei irrelevante: a lei só ocupa uma vaga
+    # reservada se sua similaridade estiver a no máximo esta distância do melhor
+    # candidato. Evita que uma pergunta sobre o produto devolva apenas lei.
+    legislation_slot_max_gap: float = float(os.getenv("RAG_LEGISLATION_SLOT_GAP", "0.15"))
+    # Quantos candidatos buscar no banco antes de reordenar (top_k * fator).
+    # Sem isso, um trecho de lei bom ficaria de fora antes do rerank.
+    candidate_multiplier: int = int(os.getenv("RAG_CANDIDATE_MULTIPLIER", "3"))
+    # Máximo de chunks do mesmo dispositivo (mesmo artigo/anexo) no contexto.
+    # Evita que a redundância entre lei alteradora e lei alterada consuma o
+    # top_k inteiro com cópias do mesmo parágrafo.
+    max_chunks_per_dispositivo: int = int(os.getenv("RAG_MAX_POR_DISPOSITIVO", "2"))
+    # Quantos chunks a expansão de remissão pode acrescentar ao contexto
+    # (0 desliga). Segue "na forma do Anexo III" até o anexo citado.
+    reference_expansion_max: int = int(os.getenv("RAG_EXPANSAO_REMISSAO", "4"))
+
     collection_name: str = "uaiso_docs"
 
 
